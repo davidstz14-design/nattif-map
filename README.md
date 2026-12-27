@@ -20,3 +20,10 @@
 - Modified Copernicus DEM data © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA.
 - [Sentinel-2 cloudless 2024](https://s2maps.eu/) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024). Regional tiles under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Non-commercial use.
 - Individual historical map and photo sources, authors and licenses in credits.js and in the gallery. Archaeological references in catalog.js. Heebo font under SIL OFL, see Heebo-OFL.txt.
+
+## תצלומי אוויר ומצב סקר
+כפתור תצ״א פותח את התצוגה המוטמעת של GovMap עם שכבות 2026 ו־2005. במצב השוואה שני התצלומים ממורכזים באותה נקודת ייחוס ובאותו זום. מחוון הגרירה משנה את שטח התצוגה. בתצוגת שנה בודדת אפשר להזיז ולהגדיל באופן עצמאי. לאחר מעבר שנה התצוגה חוזרת למרכז שנבחר. קישורי השנים פותחים את המקור אם ההטמעה אינה זמינה. התצלומים דורשים חיבור ואינם מועתקים למאגר או לחבילת האופליין.
+
+המסגרת החיצונית נוצרת רק בפתיחת תצ״א. היא מקבלת בקשת דפדפן רגילה הכוללת כתובת IP, נקודה ציבורית מהקטלוג או מרכז החורבה ושכבת תצלום. אין שימוש במיקום המכשיר, במרכז תצוגת ה־GPS או ביומן ליצירת הקישור. בקשות המיקום במסגרת חסומות. שינויים ידניים בתוך GovMap כפופים לשירות החיצוני.
+
+במפות ושכבות אפשר לסנן רשומות בקטלוג לפי נושא ולהציג שבילי OpenStreetMap על הלוויין. ההשוואה מול המקור מסתירה את השבילים. תיקוני ניגודיות וחידוד מקומיים לתמונת Sentinel-2 אינם מוסיפים רזולוציה קרקעית. התוצר המעובד כפוף לאותו רישיון CC BY-NC-SA 4.0 של EOX. סמל או כתם בתצלום אינם זיהוי של פתח בור או אישור גישה.

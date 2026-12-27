@@ -5,7 +5,7 @@ const glyphs=Object.fromEntries(Object.entries({...signs,...Object.fromEntries(O
 const byId=n=>items[+n-1],O={x:0,y:0},layers=['מפת שטח','לוויין 2024','המנדט','סקר PEF'],types=['terrain','sat','mandate','pef']
 let W=0,H=0,X=0,Y=0,Z=.6,D=1,job=0,L=0,split=0,openPage='',scope=0,category='',era=0,query='',shown=items,selected=null,task='',ruler=[],showTrack=null,hits=[],type='home',live=false,follow=false,fix=null,manual=null
 let opts={paths:true,contours:true,streets:true,labels:true,bound:true,poi:true,names:true,notes:true}
-let media={},basis=null
+let media={},basis=null,second=0,layerRequest=0
 const pr=p=>({x:W/2+(p.x-X)*Z,y:H/2+(p.y-Y)*Z}),un=p=>({x:X+(p.x-W/2)/Z,y:Y+(p.y-H/2)/Z})
 const inPanel=()=>!$('panel').hidden
 function space(){
@@ -59,7 +59,7 @@ function pins(){
  hits=groups
  const reserve=groups.map(g=>[g.x-r-4,g.y-r-9,g.x+r+8,g.y+r+4])
  if(fix){let {x,y}=pr(fix);reserve.push([x-19,y-19,x+19,y+19])}
- for(let box of [$('top'),$('north'),$('rail'),$('scale'),$('floating'),$('panel'),document.querySelector('nav')]){let b=box.getBoundingClientRect();if(b.width)reserve.push([b.left,b.top,b.right,b.bottom])}
+ for(let box of [$('top'),$('north'),$('rail'),$('airQuick'),$('scale'),$('floating'),$('panel'),document.querySelector('nav')]){let b=box.getBoundingClientRect();if(b.width)reserve.push([b.left,b.top,b.right,b.bottom])}
  c.textAlign='center';c.textBaseline='middle';c.direction='rtl'
  for(let g of groups){
   let {x,y,p,list}=g,active=p===selected||(p.private&&manual===p.id),k=p.private?'addpin':p.cat
@@ -78,13 +78,14 @@ function pins(){
 function background(l){
  if(l===0){Terra.draw(c,W,H,Z,X,Y,opts);return}
  c.save();c.translate(W/2,H/2);c.scale(Z,Z);c.translate(-X,-Y)
- if(l===1){if(basis){c.transform(...LAND.grid);c.drawImage(basis,0,0)}}
+ if(l===1||l===-1)paintSatellite(l===-1)
  else{const i=media[types[l]];if(i?.naturalWidth)c.drawImage(i,-1483,-1452,2978,2995)}
  c.restore()
 }
 function render(){
  c.setTransform(D,0,0,D,0,0);c.lineCap=c.lineJoin='round';c.fillStyle='#e9e8dc';c.fillRect(0,0,W,H)
- if(L!==1||!basis||split)background(0)
+ if(L!==1||!basis||split||W/Z>4800||H/Z>4800||Math.abs(X)+W/Z/2>2650||Math.abs(Y)+H/Z/2>2650)background(0)
+ if(split&&second)background(second)
  if(L){c.save();if(split){c.beginPath();c.rect(0,0,W*split,H);c.clip()}background(L);c.restore()}
  c.save();c.translate(W/2,H/2);c.scale(Z,Z);c.translate(-X,-Y)
  if(opts.bound){c.strokeStyle='#fffcf1d6';c.lineWidth=4.6/Z;c.stroke(bounds);c.strokeStyle='#d8482d';c.lineWidth=2.5/Z;c.stroke(bounds);c.fillStyle='#ef66300a';c.fill(bounds)}
@@ -113,17 +114,30 @@ async function loadLayer(l){
  await Promise.all(Array.from({length:9},async(_,j)=>{let x=j%3,y=Math.floor(j/3);b.drawImage(await loadImage('tiles/'+(9783+x)+'-'+(6668+y)+'.jpg'),256*x,256*y)}));basis=a}
  if(l>1&&!media[types[l]])media[types[l]]=await loadImage('images/'+types[l]+'.jpg')
 }
-function setSplit(f){split=f;$('compare').hidden=!f;$('compare').style.left=100*f+'%';draw()}
-async function changeLayer(l,compare=false){
- try{await loadLayer(l)}catch{return toast('השכבה לא נטענה. בדוק את ההורדה במכשיר.')}
- L=l;setSplit(compare?.5:0);$('attr').textContent=['© OpenStreetMap · Copernicus','Sentinel-2 cloudless 2024 · EOX','Survey of Palestine · POM','PEF · Palestine Open Maps'][l]
+function setSplit(f){
+ const labels=$('compareInfo')
+ labels.hidden=!f
+ if(f){
+  labels.firstElementChild.textContent=second===-1?'מחודד':layers[L]
+  labels.lastElementChild.textContent=second===-1?'מקור':layers[second]
+ }
+ split=f;$('compare').hidden=!f;$('compare').style.left=100*f+'%';draw()}
+async function changeLayer(l,compare=false,other=0){
+ const seq=++layerRequest
+ try{await Promise.all([loadLayer(l),other===1?loadLayer(1):null])}catch{if(seq!==layerRequest)return;return toast('השכבה לא נטענה. בדוק את ההורדה במכשיר.')}
+ if(seq!==layerRequest)return
+ second=other;L=l;setSplit(compare?.5:0);$('attr').textContent=['© OpenStreetMap · Copernicus','Sentinel-2 · EOX / © OSM','Survey of Palestine · POM','PEF · Palestine Open Maps'][l]
  if(l>=2&&Math.hypot(X,Y)>1425)home()
- if(compare)toast('גרור את הקו והשווה למפת השטח')
+ if(compare&&second===1)$('attr').textContent+=' / EOX · OSM'
 }
 const handle=$('compare').firstElementChild
 handle.onpointerdown=e=>handle.setPointerCapture(e.pointerId)
 handle.onpointermove=e=>{if(handle.hasPointerCapture(e.pointerId))setSplit(clamp(e.clientX/W,.06,.94))}
 handle.ondblclick=()=>setSplit(0)
+handle.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setSplit(clamp(split+(e.key==='ArrowLeft'?-.05:.05),.06,.94))}
+ if(e.key==='Enter'||e.key===' ')setSplit(0)
+}
 const fingers=new Map()
 let drag=false,press,down
 const xy=e=>({x:e.clientX,y:e.clientY})
