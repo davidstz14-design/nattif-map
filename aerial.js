@@ -44,13 +44,13 @@ const aerial = (() => {
    if(both)stage.insertAdjacentHTML('beforeend','<div class="curtain"></div>')
  }
  function open(id){
-   site=byId(+id)||homeSite
-   level=11;mode='now'
+   site=surveyAnchor(id)||homeSite
+   level=site.cat==='q'?13:site.shape?12:11;mode='now'
    $('airZoom').value=String(level)
    const main=[0,1,9,14,15,17,23,29,39,85,126]
-   place.innerHTML=[...new Set([site.id,...main,...items.map(p=>p.id)])].map(i=>{
-     const p=byId(i)||homeSite
-     return '<option value="'+i+'">'+esc(p.name)+(i?' · '+esc(p.code):'')+'</option>'
+   place.innerHTML=[...new Set([site.id,...main,...survey26.map(s=>s.id),...items.map(p=>p.id)])].map(i=>{
+     const p=surveyAnchor(i)||homeSite
+     return '<option value="'+i+'">'+esc(p.name)+(p.code?' · '+esc(p.code):'')+'</option>'
    }).join('')
    place.value=String(site.id)
    range.value='50'
@@ -58,7 +58,7 @@ const aerial = (() => {
    refresh()
  }
  range.oninput=wipe
- place.onchange=()=>{site=byId(+place.value)||homeSite;refresh()}
+ place.onchange=()=>{site=surveyAnchor(place.value)||homeSite;refresh()}
  $('airZoom').onchange=e=>{level=+e.target.value;refresh()}
  for(const b of $$('#air [data-mode]'))b.onclick=()=>{if(mode!==b.dataset.mode){mode=b.dataset.mode;refresh()}}
  $('airTone').onchange=e=>stage.classList.toggle('tone',e.target.checked)
@@ -109,6 +109,7 @@ function paintSatellite(original=false){
    c.setLineDash((i?[2,4]:[7,4]).map(v=>v/Z))
    c.lineWidth=(i?1.5:2.1)/Z;c.strokeStyle=i?'#fffced':'#ffda7b';c.stroke(path)
  })
+ if(opts.cover&&opts.survey)drawSurvey26(c,Z)
  c.restore()
 }
 function aerialControls(){
@@ -119,7 +120,7 @@ function satControls(){
  return '<section class="localOptions"><h3>תצוגת לוויין ושבילים</h3>'+
  '<label class="opt">חידוד וניגודיות<input type="checkbox" id="boost" '+(satBoost?'checked':'')+'></label>'+
  '<label class="opt">שבילים על הלוויין<input type="checkbox" id="trails" '+(satTrails&&opts.paths?'checked':'')+'></label>'+
- '<p class="small">צהוב מקווקו מסמן דרכי עפר, לבן מקווקו מסמן שבילים. הרזולוציה המקורית כ־10 מ׳ לפיקסל. החידוד לא חושף פתחים קטנים.</p>'+
+ '<p class="small">צהוב מקווקו מסמן דרכי עפר, לבן מקווקו מסמן שבילים. סגול מסמן תוואים משוערים מפענוח 2026. הרזולוציה המקורית כ־10 מ׳ לפיקסל. החידוד לא חושף פתחים קטנים.</p>'+
  '<div class="flex">'+btn('localAir','הצג לוויין','layers')+btn('rawSplit','מול המקור','drag')+'</div></section>'+
  '<h3>השוואה בגרירה</h3><div class="flex">'+btn('history','המנדט מול הלוויין','drag',2)+btn('history','סקר PEF מול הלוויין','drag',3)+'</div>'
 }

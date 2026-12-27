@@ -32,7 +32,7 @@ Object.assign(actions,{offline,install(){if(navigator.storage?.persist)navigator
 function boot(){
  Terra.init(LAND,LAND.roads)
  applyFilters();gpsPanel();tick();nav('map');changeLayer(0)
- resize();render();$('loading').hidden=true
+ resize();if(location.hash==='#survey26')actions.trace('all');render();$('loading').hidden=true
  if('ResizeObserver' in window)new ResizeObserver(resize).observe(M)
  window.addEventListener('resize',resize)
  document.fonts.ready.then(draw)
@@ -40,4 +40,5 @@ function boot(){
  if(J.active)toast('טיול מושהה מחכה לך בלשונית מסלול.',4800)
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>checkOffline(navigator.serviceWorker.controller))
 }
+window.addEventListener('hashchange',()=>{if(location.hash==='#survey26')actions.trace('all');else if(category==='trace')actions.clear()})
 try{boot()}catch(e){$('loading').querySelector('span').textContent='הטעינה לא הושלמה. בדוק חיבור ונסה שוב.';console.error(e)}

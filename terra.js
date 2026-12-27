@@ -177,6 +177,7 @@ window.Terra=(()=>{
      line('track','#855533d9',w+1.4);line('track','#fff4d2',w)
      line('fork','#805239',w+2.4);line('fork','#ffdc91',w+.45)
      line('uncertain','#fff4e4',w+1.7);line('uncertain','#b54a25',2.1,[5,4])
+     if(opts.survey)drawSurvey26(c,Z)
      if(Z>.24){
        c.beginPath();c.arc(-113,-19,4.6*unit,0,Math.PI*2)
        c.fillStyle='#ffcd67';c.strokeStyle='#55351c';c.lineWidth=1.6*unit;c.fill();c.stroke()
@@ -192,7 +193,7 @@ window.Terra=(()=>{
  function draw(c,W,H,Z,x,y,opts={}){
    if(!shade||!(W>0&&H>0&&Z>0))return;
    // Small offscreen buffer amortizes path rasterization while panning and tracking.
-   const key=(opts.paths!==false?1:0)+(opts.streets!==false?2:0)+(opts.contours!==false?4:0)+(opts.cover!==false?8:0);
+   const key=(opts.paths!==false?1:0)+(opts.streets!==false?2:0)+(opts.contours!==false?4:0)+(opts.cover!==false?8:0)+(opts.survey?16:0);
    const scale=Math.min(2,Math.abs(c.getTransform?.().a||1),Math.sqrt(1950000/(W*H*1.75)));
    const ratio=cache?Z/cache.z:0;
    if(!cache||cache.key!==key||ratio<.86||ratio>1.19||

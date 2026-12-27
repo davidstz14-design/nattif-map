@@ -116,3 +116,10 @@ body:has(#compareInfo:not([hidden])) #airQuick,.working #airQuick,.showpanel #ai
 .fieldKey div:nth-of-type(3) i{background:#ffdc91;height:6px;border:1px solid #805239}
 .fieldKey div:nth-of-type(4) i,.fieldKey div:nth-of-type(5) i{height:0;border-top:3px dotted #633b27;background:none}
 .fieldKey div:nth-of-type(5) i{border-top:3px dashed #b54a25}
+#chips .scanBtn{color:#512982;background:#f2eaff;border-color:#c5b2df;font-weight:750}
+.fieldKey div:nth-of-type(6) i{height:0;border-top:3px dashed #6530a1;background:none}
+.study26 article{background:#f7f4fb;border-radius:18px;padding:13px 15px;margin:12px 0}
+.study26 article small{display:block;color:#68458c;margin:6px 0}
+.study26 .flex .btn{margin:0;padding:8px;font-size:14px}
+.study26 h3{margin-top:18px}
+.traceNum{display:inline-grid;place-items:center;color:white;background:#6530a1;border-radius:50%;width:24px;height:24px;margin-left:8px}

@@ -1,6 +1,6 @@
 # בית נטיף • אטלס השטח
 
-מפת מחקר וטיול בעברית מדרום לרמת בית שמש. 163 רשומות ב־144 נקודות ייחוס, תבליט, לוויין, מפות היסטוריות ותצלומים. לפתיחת כרטיס ממצא ומקורות יש ללחוץ על הסמל. מידע נוסף וייחוס השכבות זמינים בלחיצה על שם המפה.
+מפת מחקר וטיול בעברית מדרום לרמת בית שמש. 166 רשומות ב־144 נקודות ייחוס, תבליט, לוויין, מפות היסטוריות ותצלומים. לפתיחת כרטיס ממצא ומקורות יש ללחוץ על הסמל. מידע נוסף וייחוס השכבות זמינים בלחיצה על שם המפה.
 
 ## שימוש באייפון
 פתחו ב־Safari דרך HTTPS. בתפריט השיתוף בחרו ״הוספה למסך הבית״. פתחו את האפליקציה מהסמל החדש בחיבור פעיל, המתינו ל״זמין בלי רשת״ ובדקו פתיחה חוזרת במצב טיסה. כפתור מצב ההורדה מאפשר בדיקת קבצים ותיקון. גישה לדוחות חיצוניים דורשת רשת.
@@ -34,3 +34,8 @@
 Contains modified Copernicus Sentinel data 2026. Sentinel-2 L2A via [Earth Search](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a) and the [AWS public COG collection](https://registry.opendata.aws/sentinel-2-l2a-cogs/). Scenes S2A_36SXA_20260317_1_L2A, S2B_36SXA_20260529_0_L2A and S2B_36SXA_20261225_0_L2A. Red and near infrared reflectance (B04/B08, 10 m) were sampled on an ITM grid and screened with the 20 m scene classification layer (classes 4 and 5). The relative vegetation shading combines NDVI from December, March and May with weights of 49%, 23% and 28%, respectively, with the May term scaled up by 1.65 and capped at 0.86. Smoothing and generalisation are for cartographic display. The deepest shade also requires a stronger dry-season signal. These classes are estimates, not plant species or individual tree locations. The bare-ground overlay uses bright low-NDVI surfaces from December inside the mapped neighbourhood, with selected connected areas near the observed earthworks.
 
 © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). The OSM-derived overlay is available in [cover26.js](./cover26.js) and [terra.js](./terra.js), relative ITM metres as in land.js. Source ways include 1190664226, 738061585, 1198527452, 265121049, 290002944, 307326412, 307326415, 356908402, 356908404, 425723214 and 470304484. Orange dashes flag intersections of mapped ways and estimated exposed surfaces. No route access, closure or ground condition has been verified. Elevation and archaeological record positions are unchanged.
+
+## סקר 2026
+[פתיחה ממוקדת](./#survey26) · לחיצה על קו סגול מציגה את תיאורו. ארבעת הקטעים ב־survey26.js הם פענוח חזותי משוער של שכבת 2026 של המרכז למיפוי ישראל ב־[GovMap](https://www.govmap.gov.il/?c=199546,622724&z=11&b=2&sb=20). הושוו למפת הדרכים שנכללה בגרסה הקודמת. פסי גלגלים ליד עבודות קרקע עלולים להיות זמניים. המקטע המנוקד ליד העצים פחות ודאי. אורך מחושב לאורך קו סכמטי ומעוגל לכפולות של חמישה מטרים. הקווים אינם הנחיות ניווט, בדיקת עבירות או עדות למעבר מותר. בסקר נבדקו חלקים ממרכז החורבה ומסביבתה, ללא בדיקה קרקעית.
+
+שני סימני שאלה מוצגים רק בבחירה מפורשת. אין זיהוי של בור על סמך הכתמים והם אינם כלולים במניין הרשומות הרגילות. שלוש רשומות המים הנוספות מפרטות ממצאים שנכללו קודם בתיאורי מכלולים. הן חולקות את נקודות הייחוס הקיימות בגלל אי־הוודאות בעיגון התכניות. ראו [A-7146, איורים 2 ו־21](https://hadashot.iaa.org.il/Report_Detail.aspx?id=24944) ו־[A-7097, שטח C](https://hadashot.iaa.org.il/Report_Detail.aspx?id=25186). מיקום הפתחים בפועל ומצבם הנוכחי אינם ידועים.

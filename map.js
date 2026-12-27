@@ -4,7 +4,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),dist=(a,b)=>Math.hypot(a.x-b.x,a.
 const glyphs=Object.fromEntries(Object.entries({...signs,...Object.fromEntries(Object.entries(cats).map(([k,a])=>[k,a[3]]))}).map(([k,path])=>[k,new Path2D(path)]))
 const byId=n=>items[+n-1],O={x:0,y:0},layers=['מפת שטח','לוויין 2024','המנדט','סקר PEF'],types=['terrain','sat','mandate','pef']
 let W=0,H=0,X=0,Y=0,Z=.6,D=1,job=0,L=0,split=0,openPage='',scope=0,category='',era=0,query='',shown=items,selected=null,task='',ruler=[],showTrack=null,hits=[],type='home',live=false,follow=false,fix=null,manual=null
-let opts={cover:true,paths:true,contours:true,streets:true,labels:true,bound:true,poi:true,names:true,notes:true}
+let opts={survey:true,cover:true,paths:true,contours:true,streets:true,labels:true,bound:true,poi:true,names:true,notes:true}
 let media={},basis=null,second=0,layerRequest=0
 const pr=p=>({x:W/2+(p.x-X)*Z,y:H/2+(p.y-Y)*Z}),un=p=>({x:X+(p.x-W/2)/Z,y:Y+(p.y-H/2)/Z})
 const inPanel=()=>!$('panel').hidden
@@ -79,6 +79,7 @@ function pins(){
 function fieldLabels(reserve){
  const names=[[-290,-196,'שטח עפר',.23,'#904023'],[-113,-19,'הסתעפות דרכי עפר',.48,'#623b21'],[-455,-80,'מתחם הכנסייה',.91,'#753c22']]
  c.save()
+ if(opts.survey&&opts.paths)names.push([-41,-16,'שלוחת עפר · 2026',1.1,'#562983'],[-153,-108,'תוואי עבודה משוער',1.1,'#562983'],[15,77,'עקבות דרך?',1.2,'#562983'])
  for(const [x,y,label,threshold,col] of names){
   if(Z<threshold||x===-113&&!opts.paths)continue
   const p=pr({x,y})
@@ -181,8 +182,10 @@ M.onpointerup=e=>{
  clearTimeout(press);if(!fingers.delete(e.pointerId)||drag)return
  if(task==='measure'){ruler.push(un(xy(e)));draw();return}if(task)return
  const hit=hits.find(g=>dist(g,xy(e))<24)
- if(hit)showCluster(hit.list);else closePanel()
+ if(hit)return showCluster(hit.list)
+ const i=traceAt(xy(e))
+ if(i>=0)scanPanel(i);else closePanel()
 }
 M.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.00155),xy(e))}
-M.ondblclick=e=>{if(!task&&!hits.some(g=>dist(g,xy(e))<24))zoom(1.8,xy(e))}
+M.ondblclick=e=>{if(!task&&traceAt(xy(e))<0&&!hits.some(g=>dist(g,xy(e))<24))zoom(1.8,xy(e))}
 M.onkeydown=e=>{let v=({ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key];if(v)view(X+90*v[0]/Z,Y+90*v[1]/Z,Z);if(e.key==='+')zoom(1.5);if(e.key==='-')zoom(.66)}
