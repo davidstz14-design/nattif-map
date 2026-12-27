@@ -1,7 +1,7 @@
 <!doctype html><html dir="rtl" lang="he"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="בית נטיף"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#103938"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';worker-src 'self';frame-src https://www.govmap.gov.il;object-src 'none';base-uri 'none';form-action 'none'">
-<title>בית נטיף · אטלס השטח</title><link rel="icon" href="./logo.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="stylesheet" href="./style.css"></head>
+<title>בית נטיף · אטלס השטח</title><link rel="icon" href="./logo.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./gazelle.css"></head>
 <body><main>
 <canvas id="map" aria-label="מפת שטח אינטראקטיבית, מקשי חצים להזזה ופלוס ומינוס להגדלה והקטנה" tabindex="0"></canvas>
 <div id="top"><header><button data-a="info" class="brand"><img src="./logo.svg" alt="" width="42" height="42"><div><b>בית נטיף</b><small>אטלס השטח</small></div></button><button class="ready" data-a="offline" id="offline"></button><button data-a="search" data-icon="search" aria-label="חיפוש" class="mini"></button></header>
@@ -16,7 +16,7 @@
 <div id="floating"><div id="status"></div><div id="actions"><button data-a="gps" id="gps"></button><button id="stop" data-a="stop" hidden>עצור</button></div><button id="record" data-a="track" hidden></button></div>
 <div id="scale"></div><button id="attr" data-a="info"></button>
 <div id="task" hidden></div><div id="target" hidden></div>
-<nav><button data-a="map" data-icon="map">מפה</button><button data-a="search" data-icon="search">גילוי</button><button data-a="pin" data-icon="addpin">נקודה</button><button data-a="track" data-icon="track">מסלול</button><button data-a="diary" data-icon="book">יומן</button></nav>
+<nav><button data-a="map" data-icon="map">מפה</button><button data-a="search" data-icon="search">גילוי</button><button data-a="gazelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10C9 6 5 6 8 1M14 10C15 6 19 6 16 1M8 12Q3 12 2 7Q7 7 8 12L9 18L11 22H13L15 18L16 12Q21 12 22 7Q17 7 16 12Q12 7 8 12M10 14v.5M14 14v.5M11 20h2"/></svg>צבאים</button><button data-a="pin" data-icon="addpin">נקודה</button><button data-a="track" data-icon="track">מסלול</button><button data-a="diary" data-icon="book">יומן</button></nav>
 <section id="panel" hidden><div id="phead"><button data-a="close" data-icon="close" aria-label="סגירה"></button><strong id="title"></strong><button data-a="expand" aria-label="גודל חלונית" data-icon="expand"></button></div><div id="inner"></div></section>
 <dialog id="dialog"><button data-a="dismiss" data-icon="close" aria-label="סגור"></button><div id="dialogBody"></div></dialog>
 <dialog id="air" aria-label="תצלומי אוויר של בית נטיף">
@@ -33,4 +33,4 @@
 </dialog>
 </main>
 <div id="loading"><img src="logo.svg" width="80" height="80" alt=""><b>בית נטיף</b><span>המפה נטענת…</span><button data-a="reload">טעינה מחדש</button></div>
-<script src="./land.js"></script><script src="./catalog.js"></script><script src="./credits.js"></script><script src="./cover26.js"></script><script src="./terra.js"></script><script src="./journal.js"></script><script src="./icons.js"></script><script src="./survey26.js"></script><script src="./map.js"></script><script src="./ui.js"></script><script src="./hike.js"></script><script src="./aerial.js"></script><script src="./start.js"></script></body></html>
+<script src="./land.js"></script><script src="./catalog.js"></script><script src="./credits.js"></script><script src="./cover26.js"></script><script src="./terra.js"></script><script src="./journal.js"></script><script src="./icons.js"></script><script src="./survey26.js"></script><script src="./map.js"></script><script src="./ui.js"></script><script src="./hike.js"></script><script src="./aerial.js"></script><script src="./gazelle-model.js"></script><script src="./gazelle-log.js"></script><script src="./gazelle.js"></script><script src="./start.js"></script></body></html>

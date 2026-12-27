@@ -1,5 +1,5 @@
 'use strict'
-const actions={},navLabels=['map','search','pin','track','diary']
+const actions={},navLabels=['gazelle','map','search','pin','track','diary']
 const region=['בתוך הקו','בשולי הקו','בסביבה'],periods=['כל התקופות','ברונזה וברזל','בית שני והלניסטית','רומית','ביזנטית','מוסלמית קדומה וממלוכית','עות׳מאנית','המנדט','ימינו','ללא תיארוך ברור']
 const terms=[null,/ברונזה|ברזל/,/בית השני|בית שני|חשמונא|הלניסט/,/רומי|בר כוכבא/,/ביזנט/,/אומיי|עבאס|ממלוכ|מוסלמ/,/עות׳מא/,/מנדט/,/ימינו|זמננו|מודרני/,/ללא|לא ידוע|אינו|חלקי|מספר תקופות|שלבים/]
 const btn=(a,t,k='',value='',cls='')=>'<button type="button" class="btn '+cls+'" data-a="'+a+'" data-v="'+esc(value)+'">'+(k?svg(k):'')+t+'</button>'

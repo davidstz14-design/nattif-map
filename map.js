@@ -112,7 +112,8 @@ function render(){
  if(selected&&!task&&!split){let {x,y}=pr(selected);c.setLineDash([7,5]);dot(x,y,selected.rad*Z,'#ffc54b29','#955223',1.8);c.setLineDash([])}
  if(showTrack)drawLine(showTrack.points,'#432e93')
  if(J.active)drawLine(J.active.points,'#d73727')
- if(!split&&!task)pins();else hits=[]
+ if(!split&&!task&&window.Gazelles?.active()){hits=[];Gazelles.paint()}
+ else if(!split&&!task)pins();else hits=[]
  if(task==='measure'){drawLine(ruler,'#134bc2');for(let p of ruler){const a=pr(p);dot(a.x,a.y,5,'white','#143fbb',2)}}
  if(fix)paintGPS()
  let unit=[5,10,20,25,50,100,200,250,500,1000].filter(v=>v*Z<=(mobile()?90:130)).pop()||5
@@ -167,7 +168,7 @@ M.onpointerdown=e=>{
  M.setPointerCapture(e.pointerId);fingers.set(e.pointerId,xy(e));clearTimeout(press)
  if(fingers.size>1){drag=true;return}
  drag=false;down=xy(e)
- if(!task&&!split)press=setTimeout(()=>{drag=true;let p=un(down);offerPin(p)},620)
+ if(!task&&!split&&!window.Gazelles?.active())press=setTimeout(()=>{drag=true;let p=un(down);offerPin(p)},620)
 }
 M.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return
@@ -181,11 +182,12 @@ M.onpointercancel=e=>{clearTimeout(press);drag=true;fingers.delete(e.pointerId)}
 M.onpointerup=e=>{
  clearTimeout(press);if(!fingers.delete(e.pointerId)||drag)return
  if(task==='measure'){ruler.push(un(xy(e)));draw();return}if(task)return
+ if(!split&&window.Gazelles?.active())return Gazelles.inspect(un(xy(e)))
  const hit=hits.find(g=>dist(g,xy(e))<24)
  if(hit)return showCluster(hit.list)
  const i=traceAt(xy(e))
  if(i>=0)scanPanel(i);else closePanel()
 }
 M.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.00155),xy(e))}
-M.ondblclick=e=>{if(!task&&traceAt(xy(e))<0&&!hits.some(g=>dist(g,xy(e))<24))zoom(1.8,xy(e))}
+M.ondblclick=e=>{if(!task&&!window.Gazelles?.active()&&traceAt(xy(e))<0&&!hits.some(g=>dist(g,xy(e))<24))zoom(1.8,xy(e))}
 M.onkeydown=e=>{let v=({ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key];if(v)view(X+90*v[0]/Z,Y+90*v[1]/Z,Z);if(e.key==='+')zoom(1.5);if(e.key==='-')zoom(.66)}
