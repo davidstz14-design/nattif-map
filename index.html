@@ -1,0 +1,21 @@
+<!doctype html><html dir="rtl" lang="he"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="בית נטיף"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#103938"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';worker-src 'self';object-src 'none';base-uri 'none';form-action 'none'">
+<title>בית נטיף · אטלס השטח</title><link rel="icon" href="./logo.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><link rel="stylesheet" href="./style.css"></head>
+<body><main>
+<canvas id="map" aria-label="מפת שטח אינטראקטיבית, מקשי חצים להזזה ופלוס ומינוס להגדלה והקטנה" tabindex="0"></canvas>
+<div id="top"><header><button data-a="info" class="brand"><img src="./logo.svg" alt="" width="42" height="42"><div><b>בית נטיף</b><small>אטלס השטח</small></div></button><button class="ready" data-a="offline" id="offline"></button><button data-a="search" data-icon="search" aria-label="חיפוש" class="mini"></button></header>
+<div id="chips" class="strip"></div></div>
+<div id="rail"><button data-a="layers" aria-label="מפות ושכבות" data-icon="layers"></button><button data-a="home" data-icon="focus" aria-label="השטח האדום"></button><button data-a="wide" aria-label="כל האזור">2 ק״מ</button><button data-a="measure" data-icon="ruler" aria-label="מדידה"></button><span><button data-a="plus" data-icon="plus" aria-label="הגדלה"></button><button data-a="minus" data-icon="minus" aria-label="הקטנה"></button></span></div>
+<button id="north" data-a="layers" aria-label="צפון למעלה, החלפת מפה"><b>N</b><svg viewBox="0 0 24 24"><path fill="#d75034" d="M12 0 4 21l8-5Z"/><path fill="#103938" d="M12 0 20 21l-8-5Z"/></svg></button>
+<div id="msg" role="status" hidden></div>
+<div id="compare" hidden><button aria-label="גרור להשוואה" data-icon="drag"></button></div>
+<div id="floating"><div id="status"></div><div id="actions"><button data-a="gps" id="gps"></button><button id="stop" data-a="stop" hidden>עצור</button></div><button id="record" data-a="track" hidden></button></div>
+<div id="scale"></div><button id="attr" data-a="info"></button>
+<div id="task" hidden></div><div id="target" hidden></div>
+<nav><button data-a="map" data-icon="map">מפה</button><button data-a="search" data-icon="search">גילוי</button><button data-a="pin" data-icon="addpin">נקודה</button><button data-a="track" data-icon="track">מסלול</button><button data-a="diary" data-icon="book">יומן</button></nav>
+<section id="panel" hidden><div id="phead"><button data-a="close" data-icon="close" aria-label="סגירה"></button><strong id="title"></strong><button data-a="expand" aria-label="גודל חלונית" data-icon="expand"></button></div><div id="inner"></div></section>
+<dialog id="dialog"><button data-a="dismiss" data-icon="close" aria-label="סגור"></button><div id="dialogBody"></div></dialog>
+</main>
+<div id="loading"><img src="logo.svg" width="80" height="80" alt=""><b>בית נטיף</b><span>המפה נטענת…</span><button data-a="reload">טעינה מחדש</button></div>
+<script src="./land.js"></script><script src="./catalog.js"></script><script src="./credits.js"></script><script src="./terra.js"></script><script src="./journal.js"></script><script src="./icons.js"></script><script src="./map.js"></script><script src="./ui.js"></script><script src="./hike.js"></script><script src="./start.js"></script></body></html>

@@ -1,0 +1,78 @@
+'use strict'
+const actions={},navLabels=['map','search','pin','track','diary']
+const region=['בתוך הקו','בשולי הקו','בסביבה'],periods=['כל התקופות','ברונזה וברזל','בית שני והלניסטית','רומית','ביזנטית','מוסלמית קדומה וממלוכית','עות׳מאנית','המנדט','ימינו','ללא תיארוך ברור']
+const terms=[null,/ברונזה|ברזל/,/בית השני|בית שני|חשמונא|הלניסט/,/רומי|בר כוכבא/,/ביזנט/,/אומיי|עבאס|ממלוכ|מוסלמ/,/עות׳מא/,/מנדט/,/ימינו|זמננו|מודרני/,/ללא|לא ידוע|אינו|חלקי|מספר תקופות|שלבים/]
+const btn=(a,t,k='',value='',cls='')=>'<button type="button" class="btn '+cls+'" data-a="'+a+'" data-v="'+esc(value)+'">'+(k?svg(k):'')+t+'</button>'
+const link=(title,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a>'
+const picture=p=>Object.keys(GALLERY).filter(k=>GALLERY[k].ids.includes(p.id)).sort(k=>k==='ch80'?-1:0)
+const photo=k=>'<button class="photo" data-a="photo" data-v="'+k+'"><img loading="lazy" src="images/'+GALLERY[k].file+'" alt="'+esc(GALLERY[k].caption)+'"><small>'+esc(GALLERY[k].caption)+' · '+(GALLERY[k].year||'')+'<br>'+esc(GALLERY[k].author)+' · '+esc(GALLERY[k].license)+'</small></button>'
+function row(p){
+ const pin=p.private,k=pin?'addpin':p.cat,key=pin?null:picture(p)[0]
+ return '<button class="line" data-a="'+(pin?'point':'detail')+'" data-v="'+esc(p.id)+'">'+(key?'<img alt="" loading="lazy" src="images/'+GALLERY[key].file+'">':'<i class="ico" style="background:'+(pin?'#b53654':cats[k][2])+'">'+svg(k)+'</i>')+'<span>'+esc(p.name)+'<small>'+(pin?'נקודה שלי':region[p.region]+' · <bdi>'+esc(p.code)+'</bdi>')+(fix&&geoAge()<30?' · כ־'+fmt(Math.round(dist(fix,p)/10)*10)+' ממני':'')+'</small></span>'+(!pin&&J.visitedAt(p.id)?svg('done'):'')+'</button>'
+}
+let toastClock=0,lastAction='',lastList=[],lastScroll=0
+function toast(s,t=3150){clearTimeout(toastClock);$('msg').textContent=s;$('msg').hidden=false;toastClock=setTimeout(()=>$('msg').hidden=true,t)}
+function dialog(t){$('dialogBody').innerHTML=t;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+function nav(k){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===k))}
+function panel(id,title,html,full=false){
+ endTask();openPage=id;nav(navLabels.includes(id)?id:'map')
+ $('title').textContent=title;$('inner').innerHTML=html;$('panel').hidden=false;$('panel').classList.toggle('full',full);document.body.classList.add('showpanel');$('inner').scrollTop=0;draw()
+}
+function closePanel(){openPage='';$('panel').hidden=true;document.body.classList.remove('showpanel');selected=manual=null;nav('map');draw()}
+function clearFilter(){query='';category='';scope=era=0;applyFilters()}
+function norm(t){return t.toLowerCase().replace(/[\u0591-\u05c7׳״’'\s.\-–־/]/g,'')}
+function applyFilters(){
+ let key=norm(query)
+ shown=items.filter(p=>(!key||norm([p.name,p.code,p.d,p.era,cats[p.cat][1]].join(' ')).includes(key))&&(!category||p.cat===category)&&(!scope||(scope===3?p.cat==='p':scope===4?J.visitedAt(p.id):p.region===scope-1))&&(!era||terms[era].test(p.era)))
+ let chips=[['','הכול'],['w','מים'],['c','מערות'],['f','חקלאות'],['h','יישוב'],['p','ציבורי'],['i','מלאכה'],['m','מקומות']]
+ $('chips').innerHTML=(scope||query||era?'<button class="on" data-a="clear">'+svg('close')+shown.length+' תוצאות</button>':'')+chips.map(([k,n])=>'<button class="'+(k===category?'on':'')+'" data-a="chip" data-v="'+k+'">'+(k?'<i class="color" style="background:'+cats[k][2]+'"></i>':'')+n+'</button>').join('')
+ draw()
+}
+function search(){
+ selected=null;manual=null
+ const option=(k,n,i)=>'<option value="'+i+'" '+(i===k?'selected':'')+'>'+n+'</option>'
+ panel('search','גילוי במפה','<div id="query"><input type="search" id="q" placeholder="שם אתר, ממצא או מספר חפירה" aria-label="חיפוש" value="'+esc(query)+'"></div><div class="flex"><select aria-label="תחום" id="sc">'+['כל האזור','בתוך הקו','בשוליים','ציבורי','ביקרתי'].map((n,i)=>option(scope,n,i)).join('')+'</select><select aria-label="תקופה" id="era">'+periods.map((n,i)=>option(era,n,i)).join('')+'</select></div><select id="cat" aria-label="סוג ממצא"><option value="">כל הממצאים</option>'+Object.entries(cats).map(([k,v])=>option(category,v[1],k)).join('')+'</select><div class="flex"><button class="btn primary" data-a="apply" id="nresults"></button>'+btn('reset','נקה סינון')+'</div><div id="results"></div>',true)
+ function update(){applyFilters();$('nresults').textContent='הצג במפה ('+shown.length+')';let arr=shown.slice()
+ if(fix&&geoAge()<30)arr.sort((a,b)=>dist(a,fix)-dist(b,fix))
+ $('results').innerHTML=arr.map(row).join('')||'<div class="note">אין התאמות. נסה להסיר אחד מהמסננים.</div>'}
+ $('q').oninput=e=>{query=e.target.value;update()}
+ $('sc').onchange=e=>{scope=+e.target.value;update()};$('era').onchange=e=>{era=+e.target.value;update()};$('cat').onchange=e=>{category=e.target.value;update()};update()
+}
+function showCluster(list){
+ if(list.length===1)return list[0].private?point(list[0].id):detail(list[0].id)
+ lastList=list;selected=manual=null
+ const apart=list.some(p=>dist(list[0],p)>2)
+ panel('cluster',list.length+' רשומות כאן',(apart?btn('spread','התמקד באזור','focus'):'<div class="note">לרשומות האלה מיקום ייחוס משותף. חלקן מתייחסות למתחם שלם.</div>')+'<div>'+list.map(row).join('')+'</div>')
+ if(mobile())focus(list[0],Z)
+}
+function detail(id){
+ let p=byId(id);if(!p)return
+ if(openPage!=='detail'){lastAction=openPage;lastScroll=$('inner').scrollTop}
+ selected=p;manual=null;let keys=picture(p)
+ panel('detail',cats[p.cat][1],'<div class="tag">'+svg(p.cat)+region[p.region]+' · <bdi>'+esc(p.code)+'</bdi></div><h2>'+esc(p.name)+'</h2><p class="small">'+esc(p.era)+'</p><div class="flex">'+btn('visit',J.visitedAt(id)?'סומן כביקור':'ביקרתי כאן',J.visitedAt(id)?'done':'check',id,J.visitedAt(id)?'':'primary')+btn('look','מיקוד במפה','focus')+'</div><p>'+esc(p.d)+'</p>'+(keys.length?photo(keys[0])+'<small>'+esc(GALLERY[keys[0]].note)+'</small>':'')+'<div class="card"><b>'+esc(p.status)+'</b><p>'+esc(p.loc)+'</p><small>המרחק ממרכז הסימון כ־'+fmt(Math.round(p.dist/10)*10)+'. הקו המקווקו ממחיש אי־ודאות במיקום, ואינו גבול מדוד.</small></div>'+(p.cat!=='p'?'<div class="danger">מיקום למחקר בלבד. אין להתקרב לפתחי בורות או להיכנס לחפירות ולמערות.</div>':'<div class="note">בדוק את תנאי הגישה והשילוט ביום הביקור.</div>')+keys.slice(1).map(photo).join('')+'<h3>לעיון במקור</h3>'+p.r.map(j=>'<div>'+link(...sources[j])+'</div>').join('')+(AIR.ids.includes(p.id)?'<div>'+link(AIR.caption,AIR.url)+'</div>':'')+(p.id<=13?'<div>'+link('תצלום אוויר מ־1958 עם סימוני החפירה · איור 10','https://hadashot.iaa.org.il/Report_Detail.aspx?id=26136')+'</div>':'')+btn('return','חזרה לרשימה'))
+ focus(p,clamp(Math.min(space().w,space().h)/Math.max(3.4*p.rad,160),.52,3))
+}
+function layersUI(){
+ panel('layers','מפות ושכבות','<div class="layers">'+layers.map((n,j)=>'<button class="'+(L===j?'on':'')+'" data-a="layer" data-v="'+j+'"><img alt="" src="'+['terrain.png','tiles/9784-6669.jpg','images/mandate.jpg','images/pef.jpg'][j]+'"><b>'+n+'</b></button>').join('')+'</div>'+btn('split',split?'סיום השוואה':'השוואה בגרירה מול מפת השטח','drag')+'<div class="small">שכבת הלוויין מתאימה לסקירה אזורית. מפות הסקר והמנדט מעוגנות בקירוב. מחוץ לגיליון תראה את מפת השטח.</div><div>'+Object.entries({poi:'אתרים וממצאים',names:'שמות הממצאים',bound:'גבול המחקר האדום',notes:'נקודות אישיות',paths:'דרכי עפר ושבילים',contours:'קווי גובה',streets:'כבישים ורחובות',labels:'כיתובי התבליט'}).map(([k,n])=>'<label class="opt">'+n+'<input type="checkbox" data-option="'+k+'" '+(opts[k]?'checked':'')+'></label>').join('')+'</div>'+btn('gallery','גלריית תצלומים','photo')+btn('info','מקרא וקרדיטים'),true)
+}
+function info(){
+ panel('info','מדריך ומקורות','<h2>בית נטיף</h2><p>163 רשומות ב־144 נקודות ייחוס מדרום לרמת בית שמש. לחיצה על סמל פותחת תיאור ומקורות. מספר קטן מציין כמה רשומות מקובצות. סימן ירוק מציין ביקור אישי במקבץ.</p><div class="card">'+Object.values(cats).map(([n,l,color])=>'<div><span style="color:'+color+'">● </span>'+l+'</div>').join('')+'</div><p>הקו האדום מתאר כ־443 דונם ששוחזרו בעזרת 18 כיכרות. נקודות ייחוס יכולות לייצג חלקה או מתחם שלם. לחלק מהסמלים יש כמה תיאורים. הסינון לפי תקופה כולל תיארוך משוער וחרסים במילוי.</p><p>מרכז המפה ברשת ישראל החדשה הוא <bdi>199546 / 622724</bdi>. הצפון למעלה. דרכים מקווקוות בחום, ערוצי זרימה בכחול וקווי גובה כל 10 מ׳. דגמי צומח הם מילוי קרטוגרפי בלבד.</p><div class="danger">המפה אינה מפת בטיחות או אישור כניסה. יש להיצמד לדרכים מותרות ולשילוט, ולהימנע מבורות, מערות ושטחי חפירה. אל תסמוך על דיוק המיקום כדי להתקרב לשפה.</div>'+btn('gallery','תצלומי שטח ומפות','photo')+btn('offline','שמירה במכשיר ופרטיות','save')+'<h3>שכבות ורישיונות</h3><p class="small" dir="ltr">'+link('© OpenStreetMap contributors · ODbL','https://www.openstreetmap.org/copyright')+' · Extracted road, building and land cover data in '+link('land.js','./land.js')+'.</p><p dir="ltr" class="small">Modified Copernicus DEM data © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. DSM GLO-30, resampled from ~30 m.</p><p dir="ltr" class="small">'+link('Sentinel-2 cloudless 2024','https://s2maps.eu/')+' by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024). '+link('CC BY-NC-SA 4.0','https://creativecommons.org/licenses/by-nc-sa/4.0/')+'. Regional imagery for non-commercial use.</p><p>'+link('Heebo · SIL OFL','Heebo-OFL.txt')+'</p><details><summary>מקורות המחקר</summary>'+Object.values(sources).map(r=>'<p style="margin-top:10px">'+link(...r)+'</p>').join('')+'</details>',true)
+}
+Object.assign(actions,{
+ map(){closePanel();endTask();setSplit(0);if(!follow)home()},
+ close:closePanel,expand(){ $('panel').classList.toggle('full');draw() },dismiss(){ $('dialog').close() },
+ wide(){closePanel();endTask();home(true)},home(){closePanel();endTask();home()},plus(){zoom(1.5,undefined,true)},minus(){zoom(1/1.5,undefined,true)},
+ info,search,clear(){closePanel();clearFilter();home()},reset(){clearFilter();search()},apply(){closePanel();opts.poi=true;fit(shown)},
+ chip(k){closePanel();if(!k)clearFilter();else{category=category===k?'':k;opts.poi=true;scope=era=0;query='';applyFilters();if(category)fit(shown);else home()}},
+ detail(id){detail(+id)},visit(id){if(!J.toggleVisited(+id))return toast(J.error);let p=selected;applyFilters();detail(p.id);toast(J.visitedAt(+id)?'הביקור נשמר ביומן':'סימון הביקור הוסר')},
+ look(){let p=selected;closePanel();selected=p;focus(p,Math.max(1.35,Z))},
+ return(){if(lastAction==='cluster')showCluster(lastList);else if(lastAction==='diary')diary();else search();$('inner').scrollTop=lastScroll},
+ spread(){closePanel();fit(lastList)},layers:layersUI,
+ layer(l){closePanel();changeLayer(+l)},split(){closePanel();changeLayer(L||2,!split)},
+ gallery(){panel('gallery','בית נטיף בתמונות',Object.keys(GALLERY).map(photo).join(''),true)},
+ photo(k){let a=GALLERY[k];dialog('<h2>'+esc(a.caption)+'</h2><img alt="" src="images/'+a.file+'"><p>'+esc(a.note)+'</p><small>'+link(a.author,a.url)+' · '+(a.licenseUrl?link(a.license,a.licenseUrl):esc(a.license))+'</small>')},
+ reload(){location.reload()}
+})
+document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b&&!b.disabled)actions[b.dataset.a]?.(b.dataset.v,b)})
+document.addEventListener('change',e=>{let k=e.target.dataset.option;if(k){opts[k]=e.target.checked;draw()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){closePanel();endTask();setSplit(0)}})
