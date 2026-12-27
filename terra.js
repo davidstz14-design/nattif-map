@@ -79,10 +79,32 @@ window.Terra=(()=>{
      res.lineTo(...xy[n-1]);
    }return res;
  }
+ // Decode polygons in local ITM metres. Byte 255 starts an absolute
+ // coordinate, 254 closes a ring, remaining pairs are deltas biased by 126.
+ function fieldPath(data){
+   const s=atob(data), p=new Path2D()
+   let x=0,y=0,start=true,i=0
+   const read=()=>s.charCodeAt(i++)
+   const int16=()=>((read()|read()<<8)<<16)>>16
+   while(i<s.length){
+     const k=read()
+     if(k===254){p.closePath();start=true;continue}
+     if(k===255){x=int16();y=int16()}else{x+=k-126;y+=read()-126}
+     if(start){p.moveTo(x,y);start=false}else p.lineTo(x,y)
+   }
+   return p
+ }
  function init(G,names){
    cache=null;marks=[];roads=names||[];features={};
    dem=new Int16Array(Uint8Array.from(atob(G.dem),a=>a.charCodeAt(0)).buffer);
    shade=relief();symbols();
+   if(window.COVER26){
+     for(const k of ['grass','leaf','thick','earth'])features[k]=fieldPath(COVER26[k])
+     features.arch=new Path2D(COVER26.arch)
+     features.uncertain=new Path2D(COVER26.uncertain)
+     // Named by the visible dirt fork on the 2026 orthophoto. Coordinates are OSM.
+     features.fork=new Path2D('M-237,-54 -113,-19 -108,-30 -82,-68 -58,-87 -34,-101 -25,-113 -17,-132 -9,-142 3,-150 21,-167 45,-182 M-113,-19 -121,-2 -122,9 -118,24 -113,33 -101,45 -92,50 -77,52 -20,51 5,48 13,50 34,69 51,79 57,87 66,106 82,124 100,139')
+   }
    for(const key of ['heavy','light','urban','forest','park','farm','street','road','houses','track','path','wadi']){
      const d=G.paths[key]||'';
      features[key]=key==='light'||key==='heavy'?contour(d,key==='heavy'):new Path2D(d);
@@ -107,13 +129,28 @@ window.Terra=(()=>{
      if(k)fill(k,p);
      else{c.fillStyle=p;c.fillRect(x-W*unit*.5,y-H*unit*.5,W*unit,H*unit)}
    };
-   fill('urban','#f2f1e9ac');fill('farm','#efcf7547');line('farm','#a67a413f',.7);
-   fill('forest','#40926364');line('forest','#2276574a',.75);
-   fill('park','#84b86a95');
-   if(Z>.28){
-     stamp('farm',fields,clamp(unit*.75,.25,1.3));
-     stamp('forest',brush,clamp(unit*.75,.3,1.65));
+   const recent=opts.cover!==false&&!!features.grass
+   if(recent){
+     const area=(k,col)=>{c.fillStyle=col;c.fill(features[k],'evenodd')}
+     fill('urban','#f5f0de76')
+     area('grass','#b0c88888')
+     area('leaf','#65a87962')
+     area('thick','#26695160')
+     fill('farm','#f9cb553b');line('farm','#9877375e',.9)
+     fill('park','#87bd5b49')
+     area('earth','#ecc191d9')
+     if(Z>.18){
+       c.save();c.clip(features.earth,'evenodd');stamp('',fields,clamp(unit*.82,.18,3));c.restore()
+       c.save();c.clip(features.thick,'evenodd');stamp('',brush,clamp(unit*.87,.2,3));c.restore()
+     }
+     line('earth','#ad653a80',1.2,[4,3])
+     area('arch','#b06a4761');line('arch','#8f4e31',1.6,[5,2])
+   }else{
+     fill('urban','#f2f1e9ac');fill('forest','#40926364');line('forest','#2276574a',.75)
+     fill('park','#84b86a95');fill('farm','#efcf7547');line('farm','#a67a413f',.7)
+     if(Z>.28)stamp('forest',brush,clamp(unit*.75,.3,1.65))
    }
+   if(Z>.28)stamp('farm',fields,clamp(unit*.75,.25,1.3))
    if(opts.contours!==false){
      if(Z>.13)line('light',Z<.4?'#87502731':'#8c522949',Z<1?.73:.95);
      line('heavy','#8d532c70',Z<1?1.07:1.35);
@@ -131,7 +168,20 @@ window.Terra=(()=>{
      line('street','#fcfcf8',street);line('road','#fffdf3',artery);
      line('road','#edbe7e',artery*.65);
    }
-   if(opts.paths!==false){
+   if(opts.paths!==false&&recent){
+     const w=clamp(2.8+Z*1.3,3,8)
+     if(Z>.125){
+       line('path','#fffcefdb',Z>.55?3.3:2.5)
+       line('path','#633b27',Z>.55?1.75:1.25,[2.15,3.45])
+     }
+     line('track','#855533d9',w+1.4);line('track','#fff4d2',w)
+     line('fork','#805239',w+2.4);line('fork','#ffdc91',w+.45)
+     line('uncertain','#fff4e4',w+1.7);line('uncertain','#b54a25',2.1,[5,4])
+     if(Z>.24){
+       c.beginPath();c.arc(-113,-19,4.6*unit,0,Math.PI*2)
+       c.fillStyle='#ffcd67';c.strokeStyle='#55351c';c.lineWidth=1.6*unit;c.fill();c.stroke()
+     }
+   }else if(opts.paths!==false){
      if(Z>.36){
        line('path','#fffffa80',2.05);line('path','#88553aa2',1.1,[2.4,3.4]);
      }
@@ -142,7 +192,7 @@ window.Terra=(()=>{
  function draw(c,W,H,Z,x,y,opts={}){
    if(!shade||!(W>0&&H>0&&Z>0))return;
    // Small offscreen buffer amortizes path rasterization while panning and tracking.
-   const key=(opts.paths!==false?1:0)+(opts.streets!==false?2:0)+(opts.contours!==false?4:0);
+   const key=(opts.paths!==false?1:0)+(opts.streets!==false?2:0)+(opts.contours!==false?4:0)+(opts.cover!==false?8:0);
    const scale=Math.min(2,Math.abs(c.getTransform?.().a||1),Math.sqrt(1950000/(W*H*1.75)));
    const ratio=cache?Z/cache.z:0;
    if(!cache||cache.key!==key||ratio<.86||ratio>1.19||

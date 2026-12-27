@@ -102,3 +102,17 @@ body:has(#compareInfo:not([hidden])) #airQuick,.working #airQuick,.showpanel #ai
 @media(max-height:500px){#airQuick{right:auto;left:12px;top:75px}#air[open]{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}#airStage{grid-column:1/3;grid-row:2}.yearBar,.airHead{padding:4px}.airFoot{grid-column:1;grid-row:3;padding:0}.airFoot small{display:none}#airCompare{grid-column:2;grid-row:3}#compareInfo{top:70px}}
 @media(max-width:365px){#air .airFoot>div{font-size:12px}.airHead,.yearBar{padding-inline:6px;gap:4px}#airZoom{width:79px}#compareInfo{font-size:12px}}
 @media(min-width:850px) and (max-width:1040px){#compareInfo{top:88px;left:210px}}
+#fieldSwitch{position:absolute;top:calc(var(--top) + 119px);left:50%;transform:translateX(-50%);border-radius:20px;color:#134638;background:#fffef9f5;box-shadow:var(--shadow);font-size:14px;min-height:41px;white-space:nowrap;border:1px solid #95b2a4}
+#fieldSwitch i{width:11px;height:11px;background:#347860;border-radius:50%;box-shadow:0 0 0 3px #43886725}
+#fieldSwitch[aria-pressed=false] i{background:#c87f43;box-shadow:0 0 0 3px #c87f4320}
+.working #fieldSwitch,.showpanel #fieldSwitch{display:none}
+@media(min-width:850px){#fieldSwitch{left:186px;top:23px;transform:none}}
+@media(max-height:650px) and (max-width:849px){#fieldSwitch{top:calc(var(--top) + 70px)}}
+@media(max-width:365px){#fieldSwitch{left:46%;padding:0 9px;font-size:13px}}
+.fieldKey{background:#edf2e9;border-radius:17px;display:grid;gap:9px;padding:15px;font-size:14px}
+.fieldKey>div{display:flex;align-items:center;gap:10px}
+.fieldKey i{width:31px;height:13px;flex-shrink:0;border-radius:3px;display:block;background:linear-gradient(90deg,#cadaac,#5d9870)}
+.fieldKey div:nth-of-type(2) i{background:repeating-linear-gradient(45deg,#e8ba8c 0 5px,#bf8a56 5px 6px)}
+.fieldKey div:nth-of-type(3) i{background:#ffdc91;height:6px;border:1px solid #805239}
+.fieldKey div:nth-of-type(4) i,.fieldKey div:nth-of-type(5) i{height:0;border-top:3px dotted #633b27;background:none}
+.fieldKey div:nth-of-type(5) i{border-top:3px dashed #b54a25}

@@ -4,7 +4,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),dist=(a,b)=>Math.hypot(a.x-b.x,a.
 const glyphs=Object.fromEntries(Object.entries({...signs,...Object.fromEntries(Object.entries(cats).map(([k,a])=>[k,a[3]]))}).map(([k,path])=>[k,new Path2D(path)]))
 const byId=n=>items[+n-1],O={x:0,y:0},layers=['מפת שטח','לוויין 2024','המנדט','סקר PEF'],types=['terrain','sat','mandate','pef']
 let W=0,H=0,X=0,Y=0,Z=.6,D=1,job=0,L=0,split=0,openPage='',scope=0,category='',era=0,query='',shown=items,selected=null,task='',ruler=[],showTrack=null,hits=[],type='home',live=false,follow=false,fix=null,manual=null
-let opts={paths:true,contours:true,streets:true,labels:true,bound:true,poi:true,names:true,notes:true}
+let opts={cover:true,paths:true,contours:true,streets:true,labels:true,bound:true,poi:true,names:true,notes:true}
 let media={},basis=null,second=0,layerRequest=0
 const pr=p=>({x:W/2+(p.x-X)*Z,y:H/2+(p.y-Y)*Z}),un=p=>({x:X+(p.x-W/2)/Z,y:Y+(p.y-H/2)/Z})
 const inPanel=()=>!$('panel').hidden
@@ -59,8 +59,9 @@ function pins(){
  hits=groups
  const reserve=groups.map(g=>[g.x-r-4,g.y-r-9,g.x+r+8,g.y+r+4])
  if(fix){let {x,y}=pr(fix);reserve.push([x-19,y-19,x+19,y+19])}
- for(let box of [$('top'),$('north'),$('rail'),$('airQuick'),$('scale'),$('floating'),$('panel'),document.querySelector('nav')]){let b=box.getBoundingClientRect();if(b.width)reserve.push([b.left,b.top,b.right,b.bottom])}
+ for(let box of [$('top'),$('north'),$('rail'),$('fieldSwitch'),$('airQuick'),$('scale'),$('floating'),$('panel'),document.querySelector('nav')]){let b=box.getBoundingClientRect();if(b.width)reserve.push([b.left,b.top,b.right,b.bottom])}
  c.textAlign='center';c.textBaseline='middle';c.direction='rtl'
+ if(!L&&opts.cover&&opts.labels)fieldLabels(reserve)
  for(let g of groups){
   let {x,y,p,list}=g,active=p===selected||(p.private&&manual===p.id),k=p.private?'addpin':p.cat
   mark(x,y,k,p.private?'#b83755':cats[k][2],r+(active?2:0),list.length,active,list.some(q=>!q.private&&J.visitedAt(q.id)))
@@ -74,6 +75,23 @@ function pins(){
    reserve.push([u-tw,v-12,u+tw,v+12]);break
   }
  }
+}
+function fieldLabels(reserve){
+ const names=[[-290,-196,'שטח עפר',.23,'#904023'],[-113,-19,'הסתעפות דרכי עפר',.48,'#623b21'],[-455,-80,'מתחם הכנסייה',.91,'#753c22']]
+ c.save()
+ for(const [x,y,label,threshold,col] of names){
+  if(Z<threshold||x===-113&&!opts.paths)continue
+  const p=pr({x,y})
+  c.font='700 13px Heebo,Arial'
+  const w=c.measureText(label).width/2+6
+  for(const j of [-18,18,-39,39]){
+   const v=p.y+j
+   if(p.x-w<4||p.x+w>W-4||v<16||v>H-16||reserve.some(([l,t,r,b])=>l<p.x+w&&r>p.x-w&&t<v+11&&b>v-11))continue
+   c.lineWidth=3.5;c.strokeStyle='#fff7e7';c.strokeText(label,p.x,v);c.fillStyle=col;c.fillText(label,p.x,v)
+   reserve.push([p.x-w,v-11,p.x+w,v+11]);break
+  }
+ }
+ c.restore()
 }
 function background(l){
  if(l===0){Terra.draw(c,W,H,Z,X,Y,opts);return}
@@ -115,6 +133,7 @@ async function loadLayer(l){
  if(l>1&&!media[types[l]])media[types[l]]=await loadImage('images/'+types[l]+'.jpg')
 }
 function setSplit(f){
+ $('fieldSwitch').hidden=!!(f||L)
  const labels=$('compareInfo')
  labels.hidden=!f
  if(f){
