@@ -1,0 +1,11 @@
+#record.idle{background:#624a37}
+.btn.backStart{background:#482c91;color:white}
+#backTrail{display:flex;pointer-events:auto;margin-top:5px;background:#301c59;color:#fff;border-radius:16px;box-shadow:var(--shadow)}
+#backTrail button:first-child{display:grid;gap:1px;justify-items:start;justify-content:start;flex:1;text-align:right;padding:4px 12px;font-size:15px}
+#backTrail small{color:#ffdf8f}
+#backTrail.warning{background:#743712}
+#backTrail button+button{border-inline-start:1px solid #ffffff45;min-width:44px}
+.retracing #chips,.working #backTrail,.showpanel #backTrail{display:none}
+@media(max-height:650px){.retracing #airQuick,.retracing #fieldSwitch{display:none}}
+@media(max-height:500px){.retracing header{display:none}.retracing #top{max-width:48%}}
+#gps small{display:block;font-size:12px;line-height:1.25;font-weight:500;color:#fff}

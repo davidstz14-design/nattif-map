@@ -175,6 +175,7 @@ window.Gazelles=(()=>{
    refresh()
  }
  async function enter(){
+   window.Nature?.off()
    const fresh=!on
    on=true;document.body.classList.add('gz-on')
    setSplit(0);selected=manual=null
@@ -368,5 +369,5 @@ window.Gazelles=(()=>{
      }catch(e){err(e)}
    }
  })
- return {active:()=>on,paint,inspect}
+ return {active:()=>on,paint,inspect,off}
 })()

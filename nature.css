@@ -1,0 +1,39 @@
+#chips .natChip{background:#164f3f;color:white;border-color:#124834}
+#natFloat{pointer-events:auto;border-radius:18px;color:white;background:#193e37;box-shadow:var(--shadow);padding:7px 15px;max-width:100%;margin-top:6px;font-size:14px}
+.nature #chips,.showpanel #natFloat,.retracing #natFloat{display:none}
+#nat{display:grid;gap:10px;font-size:15px}
+#nat>*{min-width:0;margin:0;overflow-wrap:anywhere}
+#nat small{display:block;font-size:13px;line-height:1.55;color:#496560}
+#nat .natWarn{color:#933317;font-weight:650}
+.natTabs{display:flex;gap:3px;padding:4px;border-radius:13px;background:#e8efe7}
+.natTabs button{font-size:15px;flex:1;padding:3px;min-height:35px;border-radius:10px}
+.natTabs [aria-pressed=true]{color:white;background:var(--d)}
+#nat select{font-size:17px;font-weight:700;padding:7px 11px;height:44px}
+.natSky,.natCall{padding:10px 14px;background:linear-gradient(125deg,#123636,#165545);color:white;border-radius:17px}
+.natSky>div,.natEvidence,.natKey{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.natSky strong{font-size:23px;font-variant-numeric:tabular-nums;color:#ffdb90}
+#nat .natSky input[type=date]{border:none;background:#ffffff14;color:white;color-scheme:dark;width:135px;max-width:49%;padding:3px;min-height:33px}
+.natSky button{color:#f7e6ba;font-size:14px;min-height:34px;padding:0 4px}
+#nat .natBars{height:29px;gap:2px;margin-top:6px}
+.natBars i{background:#9bceba;flex:1;border-radius:3px 3px 0 0;align-self:flex-end}
+.natBars .picked{background:#ffbc49;box-shadow:0 0 0 1px #ffc667}
+#natHour{display:block;padding:0;min-height:28px;accent-color:#ffcd74;background:none;border:none}
+#natLight{font-size:12px;color:#dbede6}
+#nat .natCall small{color:#d4e3db}
+.natKey{font-size:13px;color:#41584a}
+.natKey i{height:8px;flex:1;border-radius:6px;background:linear-gradient(to left,#f3f1e6,#b3cdd5,#7bcca9,#18765a)}
+.natEvidence{flex-wrap:wrap;font-size:13px;color:#643179;justify-content:flex-start}
+.natEvidence button{border-radius:9px;background:#f1e7f7;font-size:13px;padding:4px 8px;min-height:32px}
+#natSummary{display:grid;gap:5px}
+#nat h3{font-size:18px}
+#nat p{font-size:15px;line-height:1.55}
+#nat summary{cursor:pointer;font-weight:bold}
+#nat details,.natPlant{padding:10px;border-bottom:1px solid #dce8df}
+#nat .natTable{max-height:42vh;overflow:auto;margin-top:6px}
+#nat table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap}
+#nat th{position:sticky;top:0;background:#e9f1eb}
+#nat th,#nat td{padding:5px}
+#nat tr:nth-child(even){background:#eef3ea}
+#natRows .line b{font-size:13px;color:#117255}
+@media(max-width:849px){body.nature #panel:not(.full){height:57%}}
+@media(max-height:650px){#natFloat{margin:2px;min-height:32px}}

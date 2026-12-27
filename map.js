@@ -49,7 +49,8 @@ function mark(x,y,k,color,r,n,active,visited){
 function pins(){
  let r=Z<.24?11.8:mobile()?13:14,groups=[]
  const order=p=>p===selected?-200:p.private?-100:priority.includes(p.id)?priority.indexOf(p.id):p.id+100
- const all=[...(opts.notes?J.pins.map(a=>({...a,private:true})):[]),...(opts.poi?shown:[])].sort((a,b)=>order(a)-order(b))
+ const returning=!!window.Retrace?.running()
+ const all=(returning?[...J.pins.filter(p=>p.kind==='cistern').map(a=>({...a,private:true})),...items.filter(themes.cistern[2])]:[...(opts.notes?J.pins.map(a=>({...a,private:true})):[]),...(opts.poi?shown:[])]).sort((a,b)=>order(a)-order(b))
  for(const p of all){
   const {x,y}=pr(p)
   if(x<-20||x>W+20||y<-20||y>H+20)continue
@@ -63,9 +64,9 @@ function pins(){
  c.textAlign='center';c.textBaseline='middle';c.direction='rtl'
  if(!L&&opts.cover&&opts.labels)fieldLabels(reserve)
  for(let g of groups){
-  let {x,y,p,list}=g,active=p===selected||(p.private&&manual===p.id),k=p.private?'addpin':p.cat
+  let {x,y,p,list}=g,active=p===selected||(p.private&&manual===p.id),k=p.private?(p.kind==='cistern'?'w':'addpin'):p.cat
   mark(x,y,k,p.private?'#b83755':cats[k][2],r+(active?2:0),list.length,active,list.some(q=>!q.private&&J.visitedAt(q.id)))
-  if(!opts.names&&!active)continue
+  if(returning||!opts.names&&!active)continue
   let name=p.private?p.name:short(p);if(name.length>23)name=name.slice(0,21)+'…'
   c.font='740 '+(mobile()?13:14)+'px Heebo,Arial'
   let tw=c.measureText(name).width/2+6
@@ -110,10 +111,14 @@ function render(){
  if(opts.bound){c.strokeStyle='#fffcf1d6';c.lineWidth=4.6/Z;c.stroke(bounds);c.strokeStyle='#d8482d';c.lineWidth=2.5/Z;c.stroke(bounds);c.fillStyle='#ef66300a';c.fill(bounds)}
  c.restore()
  if(selected&&!task&&!split){let {x,y}=pr(selected);c.setLineDash([7,5]);dot(x,y,selected.rad*Z,'#ffc54b29','#955223',1.8);c.setLineDash([])}
- if(showTrack)drawLine(showTrack.points,'#432e93')
- if(J.active)drawLine(J.active.points,'#d73727')
- if(!split&&!task&&window.Gazelles?.active()){hits=[];Gazelles.paint()}
+ if(!split&&!task&&window.Nature?.active()){hits=[];Nature.paint()}
+ else if(!split&&!task&&window.Gazelles?.active()){hits=[];Gazelles.paint()}
  else if(!split&&!task)pins();else hits=[]
+ window.Wells?.paint()
+ if(!window.Retrace?.paint()){
+  if(showTrack)drawLine(showTrack.points,'#432e93')
+  if(J.active)drawLine(J.active.points,'#d73727')
+ }
  if(task==='measure'){drawLine(ruler,'#134bc2');for(let p of ruler){const a=pr(p);dot(a.x,a.y,5,'white','#143fbb',2)}}
  if(fix)paintGPS()
  let unit=[5,10,20,25,50,100,200,250,500,1000].filter(v=>v*Z<=(mobile()?90:130)).pop()||5
@@ -168,7 +173,7 @@ M.onpointerdown=e=>{
  M.setPointerCapture(e.pointerId);fingers.set(e.pointerId,xy(e));clearTimeout(press)
  if(fingers.size>1){drag=true;return}
  drag=false;down=xy(e)
- if(!task&&!split&&!window.Gazelles?.active())press=setTimeout(()=>{drag=true;let p=un(down);offerPin(p)},620)
+ if(!task&&!split&&!window.Gazelles?.active()&&!window.Nature?.active())press=setTimeout(()=>{drag=true;let p=un(down);offerPin(p)},620)
 }
 M.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return
@@ -182,6 +187,7 @@ M.onpointercancel=e=>{clearTimeout(press);drag=true;fingers.delete(e.pointerId)}
 M.onpointerup=e=>{
  clearTimeout(press);if(!fingers.delete(e.pointerId)||drag)return
  if(task==='measure'){ruler.push(un(xy(e)));draw();return}if(task)return
+ if(!split&&window.Nature?.active())return Nature.inspect(un(xy(e)))
  if(!split&&window.Gazelles?.active())return Gazelles.inspect(un(xy(e)))
  const hit=hits.find(g=>dist(g,xy(e))<24)
  if(hit)return showCluster(hit.list)
@@ -189,5 +195,5 @@ M.onpointerup=e=>{
  if(i>=0)scanPanel(i);else closePanel()
 }
 M.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.00155),xy(e))}
-M.ondblclick=e=>{if(!task&&!window.Gazelles?.active()&&traceAt(xy(e))<0&&!hits.some(g=>dist(g,xy(e))<24))zoom(1.8,xy(e))}
+M.ondblclick=e=>{if(!task&&!window.Gazelles?.active()&&!window.Nature?.active()&&traceAt(xy(e))<0&&!hits.some(g=>dist(g,xy(e))<24))zoom(1.8,xy(e))}
 M.onkeydown=e=>{let v=({ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key];if(v)view(X+90*v[0]/Z,Y+90*v[1]/Z,Z);if(e.key==='+')zoom(1.5);if(e.key==='-')zoom(.66)}

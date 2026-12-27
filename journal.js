@@ -17,6 +17,10 @@
   const validXY = (x,y) => Number.isFinite(x) && Number.isFinite(y) && Math.max(Math.abs(x),Math.abs(y))<=2200;
   const clean = (s,n) => typeof s==='string' ? Array.from(s.replace(/[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g,' ').trim()).slice(0,n).join('') : '';
   const round = n => Math.round(n*10)/10;
+  const pinMeta = p => ({
+    ...(p.kind==='cistern'?{kind:'cistern'}:{}),
+    ...(Number.isFinite(p.accuracy)&&p.accuracy>=0&&p.accuracy<=100000?{accuracy:round(p.accuracy)}:{})
+  });
   const between = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
   const uid = () => 'f'+now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
   const first = (a,n) => a.length<=n ? a : (()=>{throw new RangeError()})();
@@ -57,7 +61,7 @@
     }
     for(const p of data.pins){
       check(validXY(p.x,p.y)&&stamp(p.time)&&typeof p.name==='string'&&typeof p.note==='string');
-      result.pins.push({id:readId(p.id),x:round(p.x),y:round(p.y),name:clean(p.name,80)||'נקודה',note:clean(p.note,600),time:p.time});
+      result.pins.push({...pinMeta(p),id:readId(p.id),x:round(p.x),y:round(p.y),name:clean(p.name,80)||'נקודה',note:clean(p.note,600),time:p.time});
     }
     let count=0;
     function track(t,active=false){
@@ -76,6 +80,9 @@
         if(!p.gap)out.distance+=between(p,prev);
         out.points.push(p);prev=p;
       }
+      if(t.automatic===true)out.automatic=true;
+      if(active&&out.automatic&&(t.interrupted===true||t.paused===false))out.interrupted=true;
+      if(Number.isInteger(t.turn)&&t.turn>=2&&t.turn<=out.points.length)out.turn=t.turn;
       return out;
     }
     result.tracks=data.tracks.map(t=>track(t));
@@ -100,11 +107,11 @@
     writable=true;
   } catch(e){error=disk===null?unavailable:'לא ניתן לקרוא את היומן הקיים. הוא לא נדרס.'}
 
-  function start(name) {
+  function start(name,automatic=false) {
     if(db.active)return fail('יש כבר טיול פתוח ביומן.');
     if(db.tracks.length>=MAX.tracks)return fail(capMessage);
     const start=now();
-    const active={id:uid(),name:clean(name,80)||'טיול '+new Date(start).toLocaleDateString('he-IL'),start,
+    const active={automatic,id:uid(),name:clean(name,80)||'טיול '+new Date(start).toLocaleDateString('he-IL'),start,
       end:null,points:[],distance:0,duration:0,paused:false};
     if(!save({active}))return false;
     baseDuration=0;runningSince=start;split=true;return true;
@@ -128,15 +135,19 @@
     if(!save({active:{...t,duration:elapsed(),points:t.points.concat(p),distance:t.distance+dist}}))return false;
     split=false;return true;
   }
+  function markTurn() {
+    const t=db.active;
+    return t&&t.points.length>=2&&save({active:{...t,turn:t.points.length}});
+  }
   function gap(){split=true;return true}
-  function pause() {
+  function pause(interrupted=false) {
     if(!db.active||db.active.paused)return false;
     split=true;
-    return save({active:{...db.active,paused:true,duration:elapsed()}});
+    return save({active:{...db.active,interrupted,paused:true,duration:elapsed()}});
   }
   function resume() {
     if(!db.active?.paused)return false;
-    if(!save({active:{...db.active,paused:false}}))return false;
+    if(!save({active:{...db.active,interrupted:false,paused:false}}))return false;
     baseDuration=db.active.duration;runningSince=now();split=true;return true;
   }
   function finish(name) {
@@ -147,8 +158,12 @@
   }
   function addPin(p) {
     if(!p||!validXY(p.x,p.y))return fail('הנקודה מחוץ לגבולות המפה.');
-    const pin={id:uid(),name:clean(p.name,80)||'נקודה '+(db.pins.length+1),note:clean(p.note,600),x:round(p.x),y:round(p.y),time:now()};
+    const pin={...pinMeta(p),id:uid(),name:clean(p.name,80)||(p.kind==='cistern'?'בור מים':'נקודה '+(db.pins.length+1)),note:clean(p.note,600),x:round(p.x),y:round(p.y),time:now()};
     return save({pins:[pin,...db.pins]})&&pin;
+  }
+  function toggleWell(id) {
+    if(!db.pins.some(p=>p.id===id))return fail('הנקודה אינה ביומן.');
+    return save({pins:db.pins.map(p=>p.id===id?{...p,kind:p.kind==='cistern'?undefined:'cistern'}:p)});
   }
   function remove(list,id) {
     return db[list].some(x=>x.id===id)&&save({[list]:db[list].filter(p=>p.id!==id)});
@@ -178,8 +193,8 @@
   window.JOURNAL=Object.freeze({
     get active(){return db.active}, get tracks(){return db.tracks}, get pins(){return db.pins},
     get visited(){return Object.keys(db.visits).map(Number)}, get writable(){return writable}, get error(){return error},
-    elapsed,start,sample,pause,resume,gap,finish,discard:()=>!!db.active&&save({active:null}),
-    addPin,removePin:id=>remove('pins',id),removeTrack:id=>remove('tracks',id),
+    elapsed,start,sample,markTurn,pause,resume,gap,finish,discard:()=>!!db.active&&save({active:null}),
+    addPin,toggleWell,removePin:id=>remove('pins',id),removeTrack:id=>remove('tracks',id),
     toggleVisited,visitedAt:id=>place(id)?db.visits[id]||null:null,
     export:()=>pack({...db,active:db.active?{...db.active,duration:elapsed(),paused:true}:null}),import:merge
   });

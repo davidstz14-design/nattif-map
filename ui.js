@@ -7,7 +7,7 @@ const link=(title,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+es
 const picture=p=>Object.keys(GALLERY).filter(k=>GALLERY[k].ids.includes(p.id)).sort(k=>k==='ch80'?-1:0)
 const photo=k=>'<button class="photo" data-a="photo" data-v="'+k+'"><img loading="lazy" src="images/'+GALLERY[k].file+'" alt="'+esc(GALLERY[k].caption)+'"><small>'+esc(GALLERY[k].caption)+' · '+(GALLERY[k].year||'')+'<br>'+esc(GALLERY[k].author)+' · '+esc(GALLERY[k].license)+'</small></button>'
 function row(p){
- const pin=p.private,k=pin?'addpin':p.cat,key=pin?null:picture(p)[0]
+ const pin=p.private,k=pin?(p.kind==='cistern'?'w':'addpin'):p.cat,key=pin?null:picture(p)[0]
  return '<button class="line" data-a="'+(pin?'point':'detail')+'" data-v="'+esc(p.id)+'">'+(key?'<img alt="" loading="lazy" src="images/'+GALLERY[key].file+'">':'<i class="ico" style="background:'+(pin?'#b53654':cats[k][2])+'">'+svg(k)+'</i>')+'<span>'+esc(p.name)+'<small>'+(pin?'נקודה שלי':region[p.region]+' · <bdi>'+esc(p.code)+'</bdi>')+(fix&&geoAge()<30?' · כ־'+fmt(Math.round(dist(fix,p)/10)*10)+' ממני':'')+'</small></span>'+(!pin&&J.visitedAt(p.id)?svg('done'):'')+'</button>'
 }
 let toastClock=0,lastAction='',lastList=[],lastScroll=0
@@ -22,7 +22,7 @@ function closePanel(){openPage='';$('panel').hidden=true;document.body.classList
 function clearFilter(){query='';category='';scope=era=0;applyFilters()}
 function norm(t){return t.toLowerCase().replace(/[\u0591-\u05c7׳״’'\s.\-–־/]/g,'')}
 const themes={
- cistern:['בורות ומאגרי מים','#127cad',p=>p.cat==='w'&&/(^| )(ה?בור(ות)?|מאגר)( |$)/.test(p.name)||[10,43,110,112].includes(p.id)],
+ cistern:['בורות ומאגרי מים','#127cad',p=>p.cat==='w'&&/(^| )(ה?בור(ות)?|מאגר)( |$)/.test(p.name)||[10,43,74,75,110,112].includes(p.id)],
  walls:['קירות וטרסות','#9c542e',p=>[29,30,58,71,79,80,82,90].includes(p.id)],
  press:['גתות','#788337',p=>/(^| )[מהו]*גת( |$)/.test(p.name)]
 }
@@ -31,7 +31,7 @@ function applyFilters(){
  shown=items.filter(p=>(p.cat!=='q'||category==='q')&&(!key||norm([p.name,p.code,p.d,p.era,cats[p.cat][1]].join(' ')).includes(key))&&(!category||p.cat===category||themes[category]?.[2](p))&&(!scope||(scope===3?p.cat==='p':scope===4?J.visitedAt(p.id):p.region===scope-1))&&(!era||terms[era].test(p.era)))
  let chips=[['','הכול'],['w','מים'],['c','מערות'],['f','חקלאות'],['h','יישוב'],['p','ציבורי'],['i','מלאכה'],['m','מקומות']]
  if(themes[category])chips.unshift([category,themes[category][0]+' · '+shown.length])
- $('chips').innerHTML=(scope||query||era?'<button class="on" data-a="clear">'+svg('close')+shown.length+' תוצאות</button>':'')+'<button data-a="scan" class="scanBtn">סקר 2026</button>'+(category==='q'?'<button class="on" data-a="clear">סימנים לבדיקה ×</button>':'')+chips.map(([k,n])=>'<button class="'+(k===category?'on':'')+'" data-a="chip" data-v="'+k+'">'+(k?'<i class="color" style="background:'+(cats[k]?.[2]||themes[k][1])+'"></i>':'')+n+'</button>').join('')
+ $('chips').innerHTML=(scope||query||era?'<button class="on" data-a="clear">'+svg('close')+shown.length+' תוצאות</button>':'')+Nature.chip()+Wells.chip()+'<button data-a="scan" class="scanBtn">סקר 2026</button>'+(category==='q'?'<button class="on" data-a="clear">סימנים לבדיקה ×</button>':'')+chips.map(([k,n])=>'<button class="'+(k===category?'on':'')+'" data-a="chip" data-v="'+k+'">'+(k?'<i class="color" style="background:'+(cats[k]?.[2]||themes[k][1])+'"></i>':'')+n+'</button>').join('')
  draw()
 }
 function search(){
@@ -83,6 +83,7 @@ function fieldMode(on){
 }
 function layersUI(){
  panel('layers','מפות ושכבות','<div class="layers">'+layers.map((n,j)=>'<button class="'+(L===j?'on':'')+'" data-a="layer" data-v="'+j+'"><img alt="" src="'+['terrain.png','tiles/9784-6669.jpg','images/mandate.jpg','images/pef.jpg'][j]+'"><b>'+n+'</b></button>').join('')+'</div>'+fieldKey()+aerialControls().replace('<h3>מפות במכשיר</h3>','')+'<section class="survey"><h3>סקר ממצאים</h3><p class="small">סינון לפי תיאורי הסקר. סמל מסמן אזור משוער, לא פתח מדויק.</p><div class="flex">'+Object.entries(themes).map(([k,v])=>btn('survey',v[0],'',k)).join('')+'</div></section>'+satControls()+btn('split',split?'סיום השוואה':'השוואה בגרירה מול מפת השטח','drag')+'<div class="small">שכבת הלוויין מתאימה לסקירה אזורית. מפות הסקר והמנדט מעוגנות בקירוב. מחוץ לגיליון תראה את מפת השטח.</div><div>'+Object.entries({survey:'תוואים סגולים מתצלום 2026',poi:'אתרים וממצאים',names:'שמות הממצאים',bound:'גבול המחקר האדום',notes:'נקודות אישיות',paths:'דרכי עפר ושבילים',contours:'קווי גובה',streets:'כבישים ורחובות',labels:'כיתובי התבליט'}).map(([k,n])=>'<label class="opt">'+n+'<input type="checkbox" data-option="'+k+'" '+(opts[k]?'checked':'')+'></label>').join('')+'</div>'+btn('gallery','גלריית תצלומים','photo')+btn('info','מקרא וקרדיטים'),true)
+ $('inner').insertAdjacentHTML('afterbegin','<div class="flex">'+btn('nature','טבע וחיזוי','layers')+btn('wellSettings','התראות בורות','w')+'</div>')
  bindSatControls()
 }
 function info(){
@@ -93,7 +94,7 @@ Object.assign(actions,{
  trace(k){
   closePanel();fieldMode(true);opts.survey=opts.paths=opts.poi=true;changeLayer(0)
   query='';scope=era=0;category='trace';applyFilters()
-  $('chips').scrollLeft=0;$('chips').innerHTML='<button data-a="scan" class="scanBtn">סקר 2026</button><button data-a="clear" class="on">חזרה לכל האתרים ×</button>'
+  $('chips').scrollLeft=0;$('chips').innerHTML=Nature.chip()+Wells.chip()+'<button data-a="scan" class="scanBtn">סקר 2026</button><button data-a="clear" class="on">חזרה לכל האתרים ×</button>'
   const p=survey26[+k],w=space().w
   focus(p||{x:-74,y:-9},p?Math.min(3.6,w/145):Math.min(2.5,w/285))
   toast((p?p.name:'תוואים מתצלום 2026')+' · העבירות לא נבדקה')

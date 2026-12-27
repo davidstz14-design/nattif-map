@@ -1,0 +1,19 @@
+#chips .wellChip,.wellField,.wellActions .btn:first-child{color:#075374;background:#e1f3fa;border-color:#b1d7e7}
+.wellField,.wellState{display:flex;align-items:center;gap:10px;padding:12px;border-radius:15px;overflow-wrap:anywhere}
+.wellField input{flex-shrink:0;accent-color:#075374}
+.wellField small,.wellState span,#wellAudio,#wellStatus{display:block;font-size:13px;line-height:1.4}
+.wellState{background:#103938;color:white}
+.wellState svg{width:30px;height:30px;color:#ffd278}
+.wellOptions{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:4px}
+.wellOptions .opt{grid-column:1/-1}
+.wellOptions select{padding:7px}
+#task .wellActions .btn{padding:6px;min-height:42px;font-size:14px}
+#wellStatus.near{background:#ffd278;color:#542200;border-radius:7px;padding:3px 6px}
+#wellAlert{position:fixed;z-index:9999;top:var(--top);left:50%;transform:translateX(-50%);width:min(455px,94vw);padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:white;background:#922f16;border:2px solid #ffd278;box-shadow:0 4px 26px #1d140b55;border-radius:18px;direction:rtl;text-align:right;line-height:1.35}
+#wellAlert.testing{background:#103938}
+#wellAlert div{min-width:0}
+#wellAlert strong{display:block;color:#ffe49c;font-size:18px}
+#wellAlert span{display:block;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#wellAlert small{display:block;color:white}
+#wellAlert .btn{width:auto;flex-shrink:0;padding:10px;background:#fffef9;color:#103938}
+@media(max-height:650px){#task:has(.wellActions){padding:9px}#task:has(.wellActions)>*+*{margin-top:4px}#task:has(.wellActions) .btn{padding:6px}}
